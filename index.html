@@ -93,6 +93,23 @@
         temperature, color auto balance, and a limit to the colors near (or
         away from) a picked color.</p>
 
+        <div class="pair">
+          <figure class="shot">
+            <img src="img/saturation-before.jpg" width="1200" height="800" loading="lazy"
+                 alt="The Western Alps seen from above Grenoble on a hazy morning: grey sky, pale haze, blue-grey slopes">
+            <figcaption>Before.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="img/saturation-after.jpg" width="1200" height="800" loading="lazy"
+                 alt="The same view after the Saturation Equalizer: the sky and haze gain blue and gold, the slopes that were already blue barely change">
+            <figcaption>After, at the band values of the screenshot above.</figcaption>
+          </figure>
+        </div>
+        <p class="credit" style="font-size:.85rem;margin-top:0">The dull sky and haze gain much; the slopes, already blue, gain little.
+        Photo: <a href="https://commons.wikimedia.org/wiki/File:View_in_an_easterly_direction_towards_the_Western_Alps_at_the_location_of_Grenoble.jpg">View towards the Western Alps at Grenoble</a>
+        by Dktue, Wikimedia Commons, CC0. Made with <code>equalizer:saturation</code> and the gegl command line by
+        <a href="https://github.com/sandbranch/gegl-equalizers/blob/gh-pages/tools/make-examples.sh">tools/make-examples.sh</a>.</p>
+
         <p>The six bands are factors for the saturation at these multiples of
         the color mode's typical saturation, interpolated in between; 1 leaves
         a band as it is. (The originals' sliders had no labels.)</p>
