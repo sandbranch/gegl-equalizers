@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gegl-equalizers: Saturation Equalizer and Advanced Unsharp Mask for GIMP 3</title>
+<meta name="description" content="Tibor Bamhor's GIMP 2 plug-ins Saturation Equalizer and Advanced Unsharp Mask (AUMASK), ported to GIMP 3 as non-destructive GEGL filters.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="gegl-equalizers: Saturation Equalizer and Advanced Unsharp Mask for GIMP 3">
+<meta property="og:description" content="Saturation by each pixel's own saturation in six bands, and unsharp masking with a sharpness equalizer: Tibor Bamhor's two plug-ins as non-destructive GEGL filters for GIMP 3.">
+<meta property="og:url" content="https://sandbranch.github.io/gegl-equalizers/">
+<meta property="og:image" content="https://sandbranch.github.io/gegl-equalizers/img/saturation-equalizer.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="1150">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="panel masthead">
+  <div class="wrap">
+    <div>
+      <p class="maker">sandbranch &middot; GEGL filters for GIMP 3</p>
+      <h1>gegl-equalizers</h1>
+      <p class="lede">Tibor Bamhor's two GIMP 2 plug-ins, <strong>Saturation
+      Equalizer</strong> and <strong>Advanced Unsharp Mask</strong> (AUMASK),
+      as GEGL operations for GIMP 3. Both are non-destructive filters: live
+      preview, GIMP's split view, editable later in the layer's effects, kept
+      in XCF files, on images of any precision.</p>
+    </div>
+    <figure class="eq" aria-label="The Saturation Equalizer's six bands, at the settings of the screenshot below">
+      <figcaption>Saturation bands</figcaption>
+      <ul class="faders">
+        <li class="fader"><span class="val">3.49</span><span class="track"><span class="knob" style="--v:.87"></span></span><span class="band">Grays</span><span class="at">0</span></li>
+        <li class="fader"><span class="val">3.29</span><span class="track"><span class="knob" style="--v:.88"></span></span><span class="band">Very low</span><span class="at">0.11</span></li>
+        <li class="fader"><span class="val">2.80</span><span class="track"><span class="knob" style="--v:.80"></span></span><span class="band">Low</span><span class="at">0.21</span></li>
+        <li class="fader"><span class="val">1.99</span><span class="track"><span class="knob" style="--v:.61"></span></span><span class="band">Medium</span><span class="at">0.43</span></li>
+        <li class="fader"><span class="val">1.39</span><span class="track"><span class="knob" style="--v:.46"></span></span><span class="band">High</span><span class="at">0.71</span></li>
+        <li class="fader"><span class="val">1.00</span><span class="track"><span class="knob" style="--v:.36"></span></span><span class="band">Very high</span><span class="at">1.43</span></li>
+      </ul>
+    </figure>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section class="label-row">
+      <div class="tag"><b>00</b>In use</div>
+      <div>
+        <figure class="shot" style="margin-top:0">
+          <img src="img/saturation-equalizer.png" width="1280" height="1150"
+               alt="GIMP 3 with the Saturation Equalizer dialog open on a faded picture of a house, hills and sky, in split view: the left half is filtered and more colorful">
+          <figcaption>Saturation Equalizer on a faded picture, split view: the
+          left half filtered. Dull colors gain much, strong colors little.</figcaption>
+        </figure>
+        <p>The name: both originals are equalizers (the Saturation
+        Equalizer's six bands; AUMASK's "Sharpness equalizer" sliders). Every
+        option of the originals that changes pixels is here with the same
+        range and default.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Channel 1 -->
+  <div class="panel strip" id="saturation">
+    <div class="wrap">
+      <div>
+        <p class="chan">Channel 1</p>
+        <h2>Saturation Equalizer</h2>
+        <p class="op"><code>equalizer:saturation</code> &middot; <span class="menu-path">Colors &gt; Saturation Equalizer</span></p>
+      </div>
+      <figure class="eq" aria-hidden="true">
+        <figcaption>Defaults: every band at 1</figcaption>
+        <ul class="faders">
+          <li class="fader"><span class="val">1.00</span><span class="track"><span class="knob" style="--v:.25"></span></span><span class="band">Grays</span></li>
+          <li class="fader"><span class="val">1.00</span><span class="track"><span class="knob" style="--v:.27"></span></span><span class="band">V. low</span></li>
+          <li class="fader"><span class="val">1.00</span><span class="track"><span class="knob" style="--v:.29"></span></span><span class="band">Low</span></li>
+          <li class="fader"><span class="val">1.00</span><span class="track"><span class="knob" style="--v:.31"></span></span><span class="band">Medium</span></li>
+          <li class="fader"><span class="val">1.00</span><span class="track"><span class="knob" style="--v:.33"></span></span><span class="band">High</span></li>
+          <li class="fader"><span class="val">1.00</span><span class="track"><span class="knob" style="--v:.36"></span></span><span class="band">V. high</span></li>
+        </ul>
+      </figure>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="label-row">
+      <div class="tag"><b>01</b>Saturation</div>
+      <div>
+        <p>Changes saturation by each pixel's own saturation, with six bands
+        like an equalizer, so that dull colors can gain much and strong colors
+        little or nothing. Five color modes, levels, per-corner brightness,
+        temperature, color auto balance, and a limit to the colors near (or
+        away from) a picked color.</p>
+
+        <p>The six bands are factors for the saturation at these multiples of
+        the color mode's typical saturation, interpolated in between; 1 leaves
+        a band as it is. (The originals' sliders had no labels.)</p>
+
+        <div class="scale">
+          <table>
+            <tr><th>Band</th><th>Grays</th><th>Very low</th><th>Low</th><th>Medium</th><th>High</th><th>Very high</th></tr>
+            <tr><td>at &times; typical</td><td>0</td><td>0.11</td><td>0.21</td><td>0.43</td><td>0.71</td><td>1.43</td></tr>
+          </table>
+        </div>
+        <p style="font-size:.92rem;color:var(--ink-soft)">Typical saturation:
+        Quadratic 0.07, Safe Quadratic 0.09, HSV 0.24, HSL 0.55, YUV 0.17.</p>
+
+        <h3>The other controls</h3>
+        <dl class="controls">
+          <dt>Color mode</dt>
+          <dd>Quadratic (the plug-in's own brightness,
+          sqrt (0.241 R<sup>2</sup> + 0.691 G<sup>2</sup> + 0.068 B<sup>2</sup>)),
+          Safe Quadratic (kept within 0 to 1 where possible), HSV, HSL, YUV.</dd>
+          <dt>Dark, Light</dt>
+          <dd>Like Levels on the brightness.</dd>
+          <dt>Temperature</dt>
+          <dd>Warmer to the right, at the same brightness.</dd>
+          <dt>Top left corner, and the other three</dt>
+          <dd>Brightness added per corner, fading across the layer.</dd>
+          <dt>Color auto balance</dt>
+          <dd>Off, <em>Whole layer</em> (the average of the layer should be
+          neutral) or <em>Picked color</em> (a color that should be neutral,
+          e.g. snow), and its Weight.</dd>
+          <dt>Limit to color, Color</dt>
+          <dd>Right of 0 only colors near the color change (fading out up to
+          twice the range); left of 0 the colors near it are kept and the
+          others change.</dd>
+        </dl>
+
+        <figure class="shot">
+          <img src="img/colors-menu.png" width="1280" height="1150" loading="lazy"
+               alt="GIMP 3's Colors menu open, with Saturation Equalizer in it">
+          <figcaption>In the Colors menu.</figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
+
+  <!-- Channel 2 -->
+  <div class="panel strip" id="sharpness">
+    <div class="wrap">
+      <div>
+        <p class="chan">Channel 2</p>
+        <h2>Advanced Unsharp Mask</h2>
+        <p class="op"><code>equalizer:sharpness</code> &middot; <span class="menu-path">Filters &gt; Enhance &gt; Advanced Unsharp Mask</span></p>
+      </div>
+      <figure class="eq" aria-label="The five contrast factors, at the settings of the screenshot below">
+        <figcaption>Sharpness equalizer: contrast at</figcaption>
+        <ul class="faders">
+          <li class="fader"><span class="val">1.00</span><span class="track"><span class="knob" style="--v:.40"></span></span><span class="at">0</span></li>
+          <li class="fader"><span class="val">2.00</span><span class="track"><span class="knob" style="--v:.80"></span></span><span class="at">0.0075</span></li>
+          <li class="fader"><span class="val">2.20</span><span class="track"><span class="knob" style="--v:.88"></span></span><span class="at">0.03</span></li>
+          <li class="fader"><span class="val">2.00</span><span class="track"><span class="knob" style="--v:.80"></span></span><span class="at">0.07</span></li>
+          <li class="fader"><span class="val">1.59</span><span class="track"><span class="knob" style="--v:.64"></span></span><span class="at">0.20+</span></li>
+        </ul>
+      </figure>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="label-row">
+      <div class="tag"><b>02</b>Sharpness</div>
+      <div>
+        <p>Sharpens by the difference between each pixel's brightness and a
+        blurred mask, with a factor for each size of that difference (fine
+        texture, detail, edges), standard or selective blur, six brightness
+        sources, levels through the mask, and the mask or the difference as
+        output.</p>
+
+        <figure class="shot">
+          <img src="img/advanced-unsharp-mask.png" width="1280" height="1150" loading="lazy"
+               alt="GIMP 3 with the Advanced Unsharp Mask dialog open, split view: the left half is sharpened, with crisper edges at the roof and hills">
+          <figcaption>Advanced Unsharp Mask, split view: the left half sharpened.</figcaption>
+        </figure>
+
+        <dl class="controls">
+          <dt>Output</dt>
+          <dd>The image, the mask, or the difference between them.</dd>
+          <dt>Contrast 0 to Contrast 0.20 and more</dt>
+          <dd>The factor for the difference between a pixel's brightness and
+          the mask at 0, 0.0075, 0.03, 0.07 and 0.20 (brightness from 0 to 1),
+          interpolated; above 1 sharpens, below 1 softens, 1 keeps. Raise the
+          middle ones and keep Contrast 0 at 1 to sharpen detail without
+          sharpening noise.</dd>
+          <dt>Mask</dt>
+          <dd>Standard blur, Selective blur (only similar brightness is
+          blurred together, Threshold), or Selective with postblur (Postblur
+          radius); Radius 1 to 500 pixels.</dd>
+          <dt>Brightness/mask source</dt>
+          <dd>0.299 R + 0.587 G + 0.114 B (default), HSV value, HSL lightness,
+          or "R/G/B to brightness" (the channel's sharpened value becomes the
+          pixel's brightness, which changes colors even at 1).</dd>
+          <dt>Dark, Light</dt>
+          <dd>Levels through the mask, which keeps local contrast.</dd>
+          <dt>Central brightness, Difference boost</dt>
+          <dd>For the difference output.</dd>
+        </dl>
+
+        <div class="pair">
+          <figure class="shot">
+            <img src="img/enhance-menu.png" width="1280" height="1150" loading="lazy"
+                 alt="GIMP 3's Filters &gt; Enhance menu, with Advanced Unsharp Mask in it">
+            <figcaption>In Filters &gt; Enhance.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="img/advanced-unsharp-mask-applied.png" width="1280" height="1150" loading="lazy"
+                 alt="The filter applied with OK and listed in the layer's effects in GIMP 3">
+            <figcaption>Applied with OK, the filter stays live in the layer's
+            effects (the fx badge) and in the XCF.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="label-row" id="originals">
+      <div class="tag"><b>03</b>The originals</div>
+      <div>
+        <h2>Tibor Bamhor's plug-ins</h2>
+        <p>The algorithms and the original code are by <strong>Tibor
+        Bamhor</strong> (tibor95). He put the Saturation Equalizer on the GIMP
+        Plugin Registry in May 2011 and Advanced Unsharp Mask the same month,
+        kept both going with new versions over the following years, and wrote
+        a wiki page for each on Google Code with his own photos as examples.
+        Saturation Equalizer 0.9.1/0.9.2 (2011 to 2016) and Advanced Unsharp
+        Mask 0.9.2 (2011 to 2013), GPL 3.</p>
+
+        <blockquote class="quote">
+          Standard saturation (single slider/amount saturation) usually leads
+          to oversaturation and/or undersaturation of some areas. To address
+          this shortcoming the Saturation Equalizer provides 6-band equalizer,
+          that more or less works like saturation curve.
+          <cite>Tibor Bamhor, <a href="https://code.google.com/archive/p/satequalizer/wikis/Introduction.wiki">Introduction to Saturation Equalizer</a></cite>
+        </blockquote>
+
+        <blockquote class="quote">
+          Unsharp mask is commonly used tool to increase perceived sharpness of
+          image.
+          <cite>Tibor Bamhor, <a href="https://code.google.com/archive/p/aumask/wikis/Introduction.wiki">Advanced Unsharp Mask</a></cite>
+        </blockquote>
+
+        <p>His pages:</p>
+        <ul class="tight">
+          <li>Saturation Equalizer:
+            <a href="https://web.archive.org/web/2014/http://registry.gimp.org/node/25300">registry.gimp.org/node/25300</a> (Wayback Machine),
+            <a href="https://code.google.com/archive/p/satequalizer">Google Code archive</a>,
+            <a href="https://github.com/tibor95/gimp-plugin-satequalizer">github.com/tibor95/gimp-plugin-satequalizer</a></li>
+          <li>Advanced Unsharp Mask:
+            <a href="https://web.archive.org/web/2014/http://registry.gimp.org/node/25326">registry.gimp.org/node/25326</a> (Wayback Machine),
+            <a href="https://code.google.com/archive/p/aumask">Google Code archive</a></li>
+          <li>Tibor Bamhor on GitHub: <a href="https://github.com/tibor95">github.com/tibor95</a></li>
+        </ul>
+
+        <h3>Why port them</h3>
+        <p>Neither plug-in had a GIMP 3 port. GIMP 3.2 has no
+        saturation-by-saturation curve (its Vibrance is a fixed curve);
+        G'MIC's "Saturation EQ" is a different filter (saturation by lightness
+        and hue, not by saturation). AUMASK is partly covered by G'MIC's
+        "Sharpen [Multiscale]" and LinuxBeaver's "Sharpen Deluxe", neither
+        with its equalizer or selective mask.</p>
+
+        <h3>What changed from the plug-ins</h3>
+        <p>Only where the originals were 8 bit or had bugs:</p>
+        <ul class="tight">
+          <li>Float in and out: no 8 bit rounding, and values below 0 and above
+          1 are kept.</li>
+          <li>The layer is the domain: the per-corner brightness, the whole
+          layer balance and AUMASK's blur refer to the layer, not the
+          selection's bounding box.</li>
+          <li>Limit to color: each color mode's own distance, hue distances
+          round the circle, and the inverted range works.</li>
+          <li>Contrast 0.20 and more is a slider. In the plug-in a hidden fifth
+          value and a read past the end of an array softened strong edges at
+          its defaults; here the defaults leave the image as it is.</li>
+          <li>Not ported, because GIMP 3 does them for every filter: the
+          previews, AUMASK's Split output, "Export as new layer", Reset.</li>
+        </ul>
+        <p>The README has
+        <a href="https://github.com/sandbranch/gegl-equalizers#changes-from-the-plug-ins">every
+        change</a>, and
+        <a href="https://github.com/sandbranch/gegl-equalizers/blob/main/docs/originals.md">docs/originals.md</a>
+        describes each option of the originals as their code has it.</p>
+
+        <h3>Checked against the original code</h3>
+        <p><code>tests/orig-check.sh</code> downloads the originals from the
+        Google Code archive, builds their computing part with a fake libgimp,
+        as it is and with the fix patches, and runs 71 cases on generated 8 bit
+        images. Every pixel of every case is within 1 level of the original
+        with the fixes; over all 1,744,896 pixels 99.987 % are identical.</p>
+      </div>
+    </section>
+
+    <section class="label-row" id="get">
+      <div class="tag"><b>04</b>Get it</div>
+      <div>
+        <h2>Build from source</h2>
+        <div class="note">A release with a prebuilt archive for Linux x86_64 is
+        being prepared and is not public yet. Until then, build it from
+        source as below.</div>
+
+        <h3>Requirements</h3>
+        <ul class="tight">
+          <li>The native GIMP 3 (the GIMP Flatpak is not supported); the tests
+          run on GIMP 3.2.8.</li>
+          <li>GEGL 0.4.62 or later and its development files, meson and
+          ninja.</li>
+        </ul>
+
+        <p>On Debian and Ubuntu:</p>
+<pre><code>sudo apt install gimp libgimp-3.0-dev meson ninja-build</code></pre>
+
+        <p>Then, from
+        <a href="https://github.com/sandbranch/gegl-equalizers">the repository</a>:</p>
+<pre><code>git clone https://github.com/sandbranch/gegl-equalizers
+cd gegl-equalizers
+meson setup build -Dmoduledir=$HOME/.local/share/gegl-0.4/plug-ins
+ninja -C build install</code></pre>
+
+        <p>That installs <code>saturation-equalizer.so</code> and
+        <code>advanced-unsharp-mask.so</code> into
+        <code>~/.local/share/gegl-0.4/plug-ins/gegl-equalizers</code> (a folder
+        of their own, which GEGL also loads). Restart GIMP.</p>
+
+        <p>Or the same through
+        <a href="https://github.com/sandbranch/gimp-devtools">gimp-devtools</a>,
+        which finds the folder:</p>
+<pre><code>../gimp-devtools/gimp-build.sh . meson setup build -Dmoduledir=\$GEGL_OPDIR
+../gimp-devtools/gimp-build.sh . ninja -C build install</code></pre>
+      </div>
+    </section>
+
+    <section class="label-row" id="licence">
+      <div class="tag"><b>05</b>Credits</div>
+      <div>
+        <h2>Credits and licence</h2>
+        <ul class="tight">
+          <li>The algorithms and the original code: <strong>Tibor Bamhor</strong>
+          (<a href="https://github.com/tibor95">tibor95</a>), GPL 3.</li>
+          <li><code>operations/equalizer-common.h</code> has GIMP 2.10.38's HSV
+          and HSL conversions (libgimpcolor/gimpcolorspace.c, Peter Mattis and
+          Spencer Kimball, LGPL-3.0-or-later), which the originals call.</li>
+          <li>The port, tests and documentation: David, 2026.</li>
+        </ul>
+        <p>The operations are derived from the plug-ins, whose licence names
+        version 3 only, so they and the repository are
+        <strong>GPL-3.0-only</strong>
+        (<a href="https://github.com/sandbranch/gegl-equalizers/blob/main/COPYING">COPYING</a>).</p>
+        <p>Found a bug, or a result that differs from the plug-in you remember?
+        <a href="https://github.com/sandbranch/gegl-equalizers/issues">Open an issue</a>.</p>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="panel">
+  <div class="wrap">
+    <p><a href="https://github.com/sandbranch/gegl-equalizers">github.com/sandbranch/gegl-equalizers</a>
+    &middot; <a href="https://github.com/sandbranch/gegl-equalizers/issues">Issues</a>
+    &middot; <a href="https://github.com/sandbranch">sandbranch</a></p>
+    <p>Saturation Equalizer and Advanced Unsharp Mask by Tibor Bamhor; GIMP 3 port by sandbranch. GPL-3.0-only.</p>
+  </div>
+</footer>
+
+</body>
+</html>
