@@ -310,11 +310,22 @@
     <section class="label-row" id="get">
       <div class="tag"><b>04</b>Get it</div>
       <div>
-        <h2>Build from source</h2>
-        <div class="note">A release with a prebuilt archive for Linux x86_64 is
-        being prepared and is not public yet. Until then, build it from
-        source as below.</div>
+        <h2>Download</h2>
+        <p>Release 0.1.0:
+        <a href="https://github.com/sandbranch/gegl-equalizers/releases/download/v0.1.0/gegl-equalizers-0.1.0-linux-x86_64.tar.gz"><code>gegl-equalizers-0.1.0-linux-x86_64.tar.gz</code></a>
+        (<a href="https://github.com/sandbranch/gegl-equalizers/releases/download/v0.1.0/SHA256SUMS">SHA256SUMS</a>,
+        <a href="https://github.com/sandbranch/gegl-equalizers/releases/tag/v0.1.0">release notes</a>).
+        Extract it into your home folder and restart GIMP:</p>
+<pre><code>tar -xzf gegl-equalizers-0.1.0-linux-x86_64.tar.gz -C ~</code></pre>
+        <p>That puts the filters in
+        <code>~/.local/share/gegl-0.4/plug-ins/gegl-equalizers/</code>;
+        <code>INSTALL.txt</code> there says how to uninstall.</p>
+        <div class="note">Built on Ubuntu 26.04.1 LTS (x86_64) against GIMP
+        3.2.8 and GEGL 0.4.72, for the native GIMP (not the Flatpak or Snap),
+        and checked only there. On other systems, build from source as
+        below.</div>
 
+        <h2>Build from source</h2>
         <h3>Requirements</h3>
         <ul class="tight">
           <li>The native GIMP 3 (the GIMP Flatpak is not supported); the tests
