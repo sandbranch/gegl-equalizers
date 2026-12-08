@@ -1,7 +1,8 @@
 #!/bin/sh
 # Starts the native GIMP on a Broadway display, on the port
 # EQ_BROADWAY_PORT (8087 by default; the page is http://127.0.0.1:port/)
-# with tests/gui/gui-script.py (EQ_GUI_MODE: layer or channel), the
+# with tests/gui/gui-script.py (EQ_GUI_MODE: layer or channel;
+# EQ_GUI_PHOTO: the photo it opens, if any), the
 # operations of tests/output/gimp-check-modules (tests/gimp-check.sh
 # puts them there) and the throwaway profile and home of the tests.
 # broadwayd stops when GIMP quits, also when GIMP fails. GIMP loads no
@@ -73,7 +74,7 @@ SESSION
 gimp_run --env=GDK_BACKEND=broadway --env=BROADWAY_DISPLAY=:$display \
   --env=GIMP3_DIRECTORY="$profile" --env=EQ_GUI_OUT="$gui_out" \
   --env=GEGL_PATH="$out/gimp-check-modules:$gegl_ops" \
-  --env=EQ_GUI_MODE="${EQ_GUI_MODE:-layer}" -- sh -c \
+  --env=EQ_GUI_MODE="${EQ_GUI_MODE:-layer}" --env=EQ_GUI_PHOTO="${EQ_GUI_PHOTO:-}" -- sh -c \
   "broadwayd --port $port :$display & bw=\$!; trap 'kill \$bw' EXIT; \
    i=0; while [ ! -f '$gui_out/page-open' ] && [ \$i -lt 300 ]; do sleep 0.2; i=\$((i+1)); done; \
    gimp-3.2 --new-instance --no-splash --no-fonts \

@@ -2,8 +2,9 @@
 # The filters' dialogs in GIMP on a Broadway display, driven with a
 # headless Chrome, for the screenshots in docs/: the Colors menu with
 # Saturation Equalizer, Filters > Enhance with Advanced Unsharp Mask,
-# both dialogs with settings changed and GIMP's split view; then
-# Advanced Unsharp Mask applied with OK, the image saved, and the XCF
+# both dialogs with settings changed and GIMP's split view, on CC0
+# photos of tests/images (tests/images/fetch.py; without them on a
+# generated picture); then Advanced Unsharp Mask applied with OK, the image saved, and the XCF
 # checked in headless GIMP: the layer keeps the filter, live. Run
 # tests/gimp-check.sh first (it puts the modules in place). Lists the
 # user's folders before and after and fails if anything changed.
@@ -24,6 +25,7 @@ PH=${EQ_VIEW#*,}
 # shellcheck source=SCRIPTDIR/common.sh
 . "$here/common.sh"
 docs=$top/docs
+images=$top/tests/images
 mkdir -p "$docs"
 status=0
 pass () { echo "PASS  gui_$1"; }
@@ -104,6 +106,18 @@ open_filter () {
 
 session () {
     name=$1
+    # the photo: one with dull and strong colors for the Saturation
+    # Equalizer, one with fine detail for Advanced Unsharp Mask
+    case $name in
+        sat) EQ_GUI_PHOTO=$images/alps-grenoble.jpg ;;
+        au|live) EQ_GUI_PHOTO=$images/kulmbach-rooftops.jpg ;;
+        *) EQ_GUI_PHOTO= ;;
+    esac
+    if [ -n "$EQ_GUI_PHOTO" ] && [ ! -f "$EQ_GUI_PHOTO" ]; then
+        echo "NOTE  gui_$name: no $EQ_GUI_PHOTO (tests/images/fetch.py), a generated picture instead"
+        EQ_GUI_PHOTO=
+    fi
+    export EQ_GUI_PHOTO
     tries=0
     until start_gimp "$name"; do
         stop_all
@@ -173,7 +187,7 @@ for l in img.get_layers():
         c = f.get_config()
         print('FILTER', l.get_name(), f.get_operation_name(), c.get_property('amount-3'))
 " --quit >"$gui_out/xcf-check.log" 2>&1
-    if grep -q "^FILTER picture equalizer:sharpness" "$gui_out/xcf-check.log"; then
+    if grep -q "^FILTER .* equalizer:sharpness" "$gui_out/xcf-check.log"; then
         pass "live: after loading the XCF the layer has the live filter: $(grep FILTER "$gui_out/xcf-check.log")"
     else
         fail "live: the XCF's layer: $(grep FILTER "$gui_out/xcf-check.log")"

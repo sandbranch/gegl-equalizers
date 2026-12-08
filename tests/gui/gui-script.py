@@ -1,7 +1,8 @@
-# Runs inside GIMP on a Broadway display (tests/gui/start.sh). Makes a
-# generated picture (sky, hills, a red roof, a gray wall with bricks,
-# grass texture, highlights and shadows, faded: no photo), shows it in a window
-# with the layer selected.
+# Runs inside GIMP on a Broadway display (tests/gui/start.sh). Opens the
+# photo EQ_GUI_PHOTO (a CC0 photo of tests/images), scaled to 640 pixels
+# across, or without it makes a generated picture (sky, hills, a red
+# roof, a gray wall with bricks, grass texture, highlights and shadows,
+# faded), and shows it in a window with the layer selected.
 #
 # Then waits: when EQ_GUI_OUT/save exists it saves the image as
 # EQ_GUI_OUT/gui-<mode>.xcf and writes EQ_GUI_OUT/saved; when
@@ -21,6 +22,7 @@ from gi.repository import Gimp, Gegl, Gio  # noqa: E402
 
 out = os.environ['EQ_GUI_OUT']
 mode = os.environ.get('EQ_GUI_MODE', 'layer')
+photo = os.environ.get('EQ_GUI_PHOTO', '')
 W, H = 640, 420
 
 
@@ -63,16 +65,22 @@ def picture():
     return a
 
 
-image = Gimp.Image.new(W, H, Gimp.ImageBaseType.RGB)
-layer = Gimp.Layer.new(image, 'picture', W, H, Gimp.ImageType.RGBA_IMAGE, 100,
-                       Gimp.LayerMode.NORMAL)
-image.insert_layer(layer, None, 0)
-rect = Gegl.Rectangle.new(0, 0, W, H)
-data = picture()
-buf = layer.get_buffer()
-buf.set(rect, "R'G'B'A float", data.tobytes())
-buf.flush()
-layer.update(0, 0, W, H)
+if photo and os.path.exists(photo):
+    image = Gimp.file_load(Gimp.RunMode.NONINTERACTIVE, Gio.File.new_for_path(photo))
+    image.scale(W, round(image.get_height() * W / image.get_width()))
+    layer = image.get_layers()[0]
+    # an alpha channel, as the generated picture has: the filters'
+    # dialogs then have the same rows (Clipping) at the same places
+    layer.add_alpha()
+else:
+    image = Gimp.Image.new(W, H, Gimp.ImageBaseType.RGB)
+    layer = Gimp.Layer.new(image, 'picture', W, H, Gimp.ImageType.RGBA_IMAGE, 100,
+                           Gimp.LayerMode.NORMAL)
+    image.insert_layer(layer, None, 0)
+    buf = layer.get_buffer()
+    buf.set(Gegl.Rectangle.new(0, 0, W, H), "R'G'B'A float", picture().tobytes())
+    buf.flush()
+    layer.update(0, 0, W, H)
 image.set_selected_layers([layer])
 image.clean_all()
 display = Gimp.Display.new(image)

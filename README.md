@@ -19,7 +19,7 @@ precision.
   blur, six brightness sources, levels through the mask, and the mask or
   the difference as output.
 
-![Saturation Equalizer on a faded picture, split view: the left half filtered](docs/saturation-equalizer.png)
+![Saturation Equalizer on a hazy photo of the Alps, split view: the left half filtered](docs/saturation-equalizer.png)
 
 The name: both originals are equalizers (the Saturation Equalizer's six
 bands; AUMASK's "Sharpness equalizer" sliders), and the repository has
@@ -71,7 +71,7 @@ originals as their code has it.
 
 ### Advanced Unsharp Mask
 
-![Advanced Unsharp Mask, split view](docs/advanced-unsharp-mask.png)
+![Advanced Unsharp Mask on a photo of rooftops, split view: the left half sharpened](docs/advanced-unsharp-mask.png)
 
 - **Output**: the image, the mask, or the difference between them.
 - **Contrast 0** to **Contrast 0.20 and more**: the factor for the
@@ -236,7 +236,9 @@ gimp-devtools/isolate.sh): each fails if anything there changed.
   (on Debian and Ubuntu the package `gegl`).
 - **tests/gui/shots.sh**: the menus and dialogs in GIMP on a Broadway
   display, driven by a headless Chrome, for the screenshots here, and a
-  filter applied with OK, saved, and live after loading the XCF.
+  filter applied with OK, saved, and live after loading the XCF. The
+  dialogs are shown on two CC0 photos from Wikimedia Commons that
+  tests/images/fetch.py downloads (tests/images/README.md).
 - **tests/bench.sh**: speed, below.
 
 ## Speed
@@ -272,6 +274,11 @@ in each of GEGL's chunks (PLAN.md).
   conversions (libgimpcolor/gimpcolorspace.c, Peter Mattis and Spencer
   Kimball, LGPL-3.0-or-later), which the originals call.
 - The port, tests and documentation: David, 2026.
+- The photos in the screenshots, both CC0, from Wikimedia Commons:
+  [View towards the Western Alps at Grenoble](https://commons.wikimedia.org/wiki/File:View_in_an_easterly_direction_towards_the_Western_Alps_at_the_location_of_Grenoble.jpg)
+  by Dktue and
+  [Old Town Rooftops of Kulmbach](https://commons.wikimedia.org/wiki/File:Old_Town_Rooftops_of_Kulmbach_-_20250725.jpg)
+  by Izeberg007.
 
 The operations are derived from the plug-ins, whose licence names
 version 3 only, so they and the repository are **GPL-3.0-only**
