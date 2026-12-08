@@ -160,6 +160,18 @@ same encoded values in another space (checked with ProPhoto); for
 linear images GEGL hands the operation their encoded values. The weights
 (0.299, 0.587, 0.114; 0.241, 0.691, 0.068) are the originals'.
 
+## Download
+
+[Release 0.1.0](https://github.com/sandbranch/gegl-equalizers/releases/tag/v0.1.0) has a build for Linux
+x86_64, [`gegl-equalizers-0.1.0-linux-x86_64.tar.gz`](https://github.com/sandbranch/gegl-equalizers/releases/download/v0.1.0/gegl-equalizers-0.1.0-linux-x86_64.tar.gz).
+Extract it into your home folder and restart GIMP:
+
+    tar -xzf gegl-equalizers-0.1.0-linux-x86_64.tar.gz -C ~
+
+It was built on Ubuntu 26.04.1 LTS (x86_64) against GIMP 3.2.8 and GEGL
+0.4.72, for the native GIMP (not the Flatpak or Snap), and checked only
+there. On other systems, or to build it yourself, build from source as below.
+
 ## Building and installing
 
 For the native GIMP 3 (the GIMP Flatpak is not supported), with GEGL
